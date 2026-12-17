@@ -1,0 +1,10 @@
+{
+  "name": "Chess Advisor",
+  "short_name": "Chess Advisor",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#2f5d46",
+  "theme_color": "#2f5d46",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
