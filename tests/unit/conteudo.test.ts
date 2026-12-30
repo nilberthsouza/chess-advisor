@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { montarPuzzle, type LinhaAbertura, type LinhaPuzzle } from '../../src/core/dados';
+import { montarPuzzle, type LinhaPuzzle } from '../../src/core/dados';
 import { lancesDaPartida, PARTIDAS } from '../../src/core/partidas';
 import { REPERTORIO_PADRAO } from '../../src/modulos/aberturas/repertorio';
 import { ARMADILHAS, TEMAS_DE_ABERTURA } from '../../src/modulos/aberturas/estudo';
@@ -42,10 +42,5 @@ describe('conteúdo', () => {
     const puzzles = ler<LinhaPuzzle>('puzzles');
     expect(puzzles.length).toBeGreaterThan(3000);
     for (const p of puzzles) expect(montarPuzzle(p).solucao.length).toBeGreaterThan(0);
-  });
-  it('as aberturas carregam', () => {
-    const aberturas = ler<LinhaAbertura>('aberturas');
-    expect(aberturas.length).toBeGreaterThan(3000);
-    for (const [, , pgn] of aberturas.slice(0, 200)) new Chess().loadPgn(pgn);
   });
 });

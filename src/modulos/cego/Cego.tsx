@@ -1,3 +1,4 @@
+import { Aviso } from '../../ui/Aviso';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { analisar, lanceUci } from '../../core/motor';
@@ -43,7 +44,7 @@ function CorDaCasa() {
           </button>
         ))}
       </div>
-      <p role="status">{aviso}</p>
+      <Aviso texto={aviso} />
       <Placar {...placar} />
     </section>
   );
@@ -155,7 +156,7 @@ function Trajetorias() {
             <Placar {...placar} />
           </>
         )}
-        <p role="status">{aviso}</p>
+        <Aviso texto={aviso} />
       </div>
     </section>
   );
@@ -242,7 +243,8 @@ function Partida({ parcial }: { parcial?: boolean }) {
       <Tabuleiro
         fen={fen}
         orientacao={minhaCor}
-        ocultar={espiando ? undefined : ocultar}
+        ocultar={espiando || fim ? undefined : ocultar}
+        selo={fim ? (venci ? 'bom' : 'ruim') : undefined}
         aoMover={
           minhaVez && !fim
             ? (de, para, p) => jogar({ from: de, to: para, promotion: p })
@@ -307,7 +309,7 @@ function Partida({ parcial }: { parcial?: boolean }) {
           </button>
         </div>
         {verLances && <p>{paraPgn(historico) || 'Nenhum lance.'}</p>}
-        <p role="status">{fim ? textoFim : aviso}</p>
+        <Aviso texto={fim ? textoFim : aviso} />
       </div>
     </section>
   );
@@ -376,7 +378,7 @@ function Perguntas() {
         </button>
       </div>
       {espiar && <Tabuleiro fen={fen} />}
-      <p role="status">{aviso}</p>
+      <Aviso texto={aviso} />
       <Placar {...placar} />
     </section>
   );
@@ -416,7 +418,7 @@ function ListaDePecas() {
           setPergunta(perguntaDeEstado(nova));
         }}
       />
-      <p role="status">{aviso}</p>
+      <Aviso texto={aviso} />
       <Placar {...placar} />
     </section>
   );

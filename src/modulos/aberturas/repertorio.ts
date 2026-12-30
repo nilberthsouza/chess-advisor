@@ -71,12 +71,12 @@ export const REPERTORIO_PADRAO: LinhaPadrao[] = [
   ),
   preta(
     'Contra 1.d4: London',
-    'd4 d5 Bf4 c5 e3 Nc6 c3 Qb6 Qb3 c4 Qc2 Bf5',
-    'Pressione b2 e d4 cedo: o bispo das brancas já saiu de c1.',
+    'd4 d5 Bf4 c5 e3 Nc6 c3 Qb6 Qb3 c4 Qxb6 axb6',
+    'Pressione b2 cedo. Na troca de damas, recapture com o peão a: a coluna a fica aberta para a torre.',
   ),
   preta(
     'Contra 1.d4: London com 2.Nf3',
-    'd4 d5 Nf3 Nf6 Bf4 c5 e3 Nc6 c3 Qb6 Qb3 c4 Qc2 Bf5',
+    'd4 d5 Nf3 Nf6 Bf4 c5 e3 Nc6 c3 Qb6 Qb3 c4 Qxb6 axb6',
     'O mesmo plano vale quando as brancas começam por Nf3.',
   ),
   preta(

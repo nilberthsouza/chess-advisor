@@ -10,7 +10,7 @@ Responsivo, sem conta e sem servidor — o progresso fica no seu aparelho.
 - **Notação:** escrever e executar lances, coordenadas, transcrever partidas.
 - **Cálculo:** táticas com a linha inteira, visualização, lances candidatos, trocas.
 - **Finais:** 15 posições clássicas para jogar contra o motor.
-- **Aberturas:** Caro-Kann, 1.e4, respostas a 1.d4 e Siciliana; armadilhas, temas e quiz de nomes.
+- **Aberturas:** Caro-Kann, 1.e4, respostas a 1.d4 e Siciliana; linhas para estudar e treinar, armadilhas, temas e quiz.
 - **Memória:** reconstruir posições, decorar partidas, sequência de casas.
 - **Xadrez cego:** seis níveis, até a partida às cegas contra o motor.
 
@@ -37,5 +37,5 @@ npm run publicar # compila e envia para a branch gh-pages
 
 [GPL-3.0-or-later](LICENSE).
 
-Puzzles e nomes de abertura: [banco aberto do Lichess](https://database.lichess.org/) (CC0).
+Puzzles: [banco aberto do Lichess](https://database.lichess.org/) (CC0).
 Motor: [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0).

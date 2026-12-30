@@ -1,3 +1,4 @@
+import { Aviso } from '../../ui/Aviso';
 import { Chess, type Move } from 'chess.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useDados, montarPuzzle, type LinhaPuzzle } from '../../core/dados';
@@ -39,6 +40,7 @@ function ExercicioLance({ modo }: { modo: 'escrever' | 'executar' }) {
   const [exercicio, setExercicio] = useState(() => exercicioDeLance(posicoesReais(), 'simples'));
   const [aviso, setAviso] = useState('');
   const [respondido, setRespondido] = useState(false);
+  const [acertou, setAcertou] = useState(false);
   const { placar, anotar, comecar } = useSessao('notacao', modo);
   useEffect(comecar, [exercicio, comecar]);
 
@@ -51,6 +53,7 @@ function ExercicioLance({ modo }: { modo: 'escrever' | 'executar' }) {
   function concluir(certo: boolean, msg: string) {
     setAviso(msg);
     setRespondido(true);
+    setAcertou(certo);
     anotar(certo);
   }
 
@@ -71,6 +74,7 @@ function ExercicioLance({ modo }: { modo: 'escrever' | 'executar' }) {
         <Tabuleiro
           fen={respondido ? lance.after : exercicio.fen}
           orientacao={lance.color}
+          selo={respondido ? (acertou ? 'bom' : 'ruim') : undefined}
           destaques={modo === 'escrever' && !respondido ? [lance.from, lance.to] : undefined}
           aoMover={modo === 'executar' && !respondido ? mover : undefined}
         />
@@ -131,7 +135,7 @@ function ExercicioLance({ modo }: { modo: 'escrever' | 'executar' }) {
             )}
           </>
         )}
-        <p role="status">{aviso}</p>
+        <Aviso texto={aviso} />
         <button data-atalho="n" onClick={() => proximo()}>
           Próximo
         </button>
@@ -238,7 +242,7 @@ function Coordenadas() {
             )}
           </p>
         )}
-        <p role="status">{aviso}</p>
+        <Aviso texto={aviso} />
         <Placar {...placar} />
       </div>
     </section>
@@ -294,7 +298,7 @@ function Transcrever() {
         ) : (
           <p>Partida transcrita por completo.</p>
         )}
-        <p role="status">{aviso}</p>
+        <Aviso texto={aviso} />
         <p>
           {lances
             .slice(0, atual)

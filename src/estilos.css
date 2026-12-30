@@ -713,3 +713,217 @@ main > .botoes {
     font-size: 1.5rem;
   }
 }
+
+/* ---------- Peças fora do tabuleiro ---------- */
+.cg-wrap.mini {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.cg-wrap.mini piece {
+  width: 100%;
+  height: 100%;
+}
+.teclado .peca {
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+}
+
+/* ---------- Resultado das respostas ---------- */
+.painel .aviso:not(:empty),
+.aviso:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--suave);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.painel .aviso.bom:not(:empty),
+.aviso.bom:not(:empty) {
+  border-color: #1f8a4c;
+  background: #1f8a4c;
+  color: #fff;
+  animation: saltar 0.35s ease-out;
+}
+.painel .aviso.ruim:not(:empty),
+.aviso.ruim:not(:empty) {
+  border-color: #c0392b;
+  background: #c0392b;
+  color: #fff;
+  animation: tremer 0.35s ease-out;
+}
+.aviso-icone {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.quadro {
+  position: relative;
+}
+.quadro.bom .tabuleiro {
+  box-shadow: 0 0 0 5px #1f8a4c;
+}
+.quadro.ruim .tabuleiro {
+  box-shadow: 0 0 0 5px #c0392b;
+}
+.selo {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 5;
+  translate: -50% 0;
+  padding: 8px 22px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font: 700 clamp(1.3rem, 5vw, 1.9rem) var(--titulos);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  animation: saltar 0.35s ease-out;
+}
+.bom .selo {
+  background: #1f8a4c;
+}
+.ruim .selo {
+  background: #c0392b;
+}
+@keyframes saltar {
+  from {
+    scale: 0.85;
+  }
+  60% {
+    scale: 1.05;
+  }
+}
+@keyframes tremer {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso,
+  .selo {
+    animation: none !important;
+  }
+}
+
+/* ---------- Aberturas ---------- */
+.galeria {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.galeria a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  box-shadow: var(--sombra);
+}
+.galeria a:hover {
+  border-color: var(--destaque);
+}
+.galeria strong {
+  font: 600 1.15rem var(--titulos);
+}
+.galeria small {
+  color: var(--apagado);
+}
+.progresso {
+  display: grid;
+  margin-top: auto;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--destaque);
+}
+.ideia {
+  padding-left: 12px;
+  border-left: 4px solid var(--destaque);
+}
+.ideias {
+  margin: 0;
+  padding-left: 20px;
+}
+.lista-lances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista-lances li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--apagado);
+}
+.lista-lances button {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0 8px;
+  color: var(--texto);
+}
+.lista-lances button[aria-current='step'] {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: var(--sobre-destaque);
+}
+.opcoes {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.opcoes button {
+  justify-content: space-between;
+  text-align: left;
+  padding: 8px 14px;
+}
+.opcoes .opcao-certa {
+  background: #1f8a4c;
+  border-color: #1f8a4c;
+  color: #fff;
+}
+.lista details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lista summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.painel .aviso.quase:not(:empty),
+.aviso.quase:not(:empty) {
+  border-color: #e0a100;
+  background: #f6c445;
+  color: #231a00;
+}
+.quadro.quase .tabuleiro {
+  box-shadow: 0 0 0 5px #e0a100;
+}
+.quase .selo {
+  background: #f6c445;
+  color: #231a00;
+}

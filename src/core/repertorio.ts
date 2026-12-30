@@ -74,3 +74,14 @@ export function grupoDaLinha({ cor, lances }: LinhaRepertorio): Grupo {
   if (lances[0] !== 'e4') return 'dama';
   return lances[1] === 'c5' ? 'siciliana' : 'caro';
 }
+
+/** Sufixo dos cartões: a Siciliana responde ao mesmo 1.e4 da Caro-Kann e revisa à parte. */
+export const sufixoDoGrupo = (grupo: Grupo) => (grupo === 'siciliana' ? ':sic' : '');
+
+/** Percentual das posições de uma linha já respondidas certo na última revisão. */
+export function dominio(linha: LinhaRepertorio, cartoes: Map<string, Cartao>): number {
+  const sufixo = sufixoDoGrupo(grupoDaLinha(linha));
+  const posicoes = posicoesDoRepertorio([linha], linha.cor);
+  const firmes = posicoes.filter((p) => (cartoes.get(p.id + sufixo)?.estabilidade ?? 0) > 0);
+  return posicoes.length ? Math.round((100 * firmes.length) / posicoes.length) : 0;
+}

@@ -1,3 +1,4 @@
+import { Aviso } from '../../ui/Aviso';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useState } from 'react';
 import { lancesDaPartida, PARTIDAS, posicoesReais } from '../../core/partidas';
@@ -5,7 +6,8 @@ import { posicaoAleatoria, pontuarReconstrucao, pecasDoFen } from '../../core/po
 import { CASAS, sortear } from '../../core/util';
 import { atualizarNivel, useNivel, useSessao } from '../../db/registro';
 import { Abas, CampoLance, Escolha, Placar } from '../../ui/comum';
-import { GradeCasas, NOMES_PECAS, SIMBOLOS } from '../../ui/GradeCasas';
+import { GradeCasas, NOMES_PECAS } from '../../ui/GradeCasas';
+import { LETRAS_PECAS, Peca } from '../../ui/Peca';
 import { Tabuleiro } from '../../ui/Tabuleiro';
 
 function Flash() {
@@ -16,6 +18,7 @@ function Flash() {
   const [montada, setMontada] = useState<Record<string, string>>({});
   const [peca, setPeca] = useState('P');
   const [aviso, setAviso] = useState('');
+  const [passou, setPassou] = useState(false);
   const { placar, anotar, comecar } = useSessao('memoria', `flash-${origem}`);
   const segundos = Math.max(3, Math.round(12 - (nivel - 600) / 150));
 
@@ -41,6 +44,7 @@ function Flash() {
     const { certas, total, extras } = pontuarReconstrucao(pecasDoFen(fen), montada);
     const passou = (certas - extras) / total >= 0.8;
     anotar(passou);
+    setPassou(passou);
     void atualizarNivel('memoria', passou);
     setAviso(`${certas} de ${total} peças certas, ${extras} a mais ou erradas.`);
     setFase('fim');
@@ -92,7 +96,7 @@ function Flash() {
         {fase === 'montando' && (
           <>
             <div className="teclado" role="group" aria-label="Peça a colocar" data-paleta>
-              {Object.entries(SIMBOLOS).map(([p, s]) => (
+              {LETRAS_PECAS.map((p) => (
                 <button
                   key={p}
                   className="peca"
@@ -100,7 +104,7 @@ function Flash() {
                   aria-pressed={peca === p}
                   onClick={() => setPeca(p)}
                 >
-                  {s}
+                  <Peca letra={p} />
                 </button>
               ))}
               <button data-atalho="0" aria-pressed={peca === ''} onClick={() => setPeca('')}>
@@ -117,7 +121,10 @@ function Flash() {
             Nova posição
           </button>
         )}
-        <p role="status">{fase === 'vendo' ? 'Memorize…' : aviso}</p>
+        <Aviso
+          texto={fase === 'vendo' ? 'Memorize…' : aviso}
+          tom={fase === 'fim' ? (passou ? 'bom' : 'ruim') : undefined}
+        />
         <Placar {...placar} />
       </div>
     </section>
@@ -221,7 +228,7 @@ function MemorizarPartida() {
             </button>
           </>
         )}
-        <p role="status">{aviso}</p>
+        <Aviso texto={aviso} />
         <Placar {...placar} />
       </div>
     </section>
@@ -274,7 +281,7 @@ function Sequencia() {
         >
           Começar
         </button>
-        <p role="status">{passo >= 0 ? `Observe: ${sequencia[passo]}` : aviso}</p>
+        <Aviso texto={passo >= 0 ? `Observe: ${sequencia[passo]}` : aviso} />
       </div>
     </section>
   );

@@ -1,6 +1,5 @@
 // Gera public/data a partir das bases abertas (CC0) do Lichess.
-// Aberturas: node scripts/gerar-dados.mjs
-// Puzzles:   node scripts/gerar-dados.mjs --puzzles <trecho.csv.zst>
+// Uso: node scripts/gerar-dados.mjs --puzzles <trecho.csv.zst>
 import { closeSync, openSync, readSync, writeFileSync } from 'node:fs';
 import { zstdDecompressSync } from 'node:zlib';
 
@@ -47,19 +46,4 @@ async function puzzles() {
   console.log(`puzzles: ${todos.length}, lidos ${(pos / 1e6).toFixed(1)} MB`);
 }
 
-async function aberturas() {
-  const lista = [];
-  for (const letra of 'abcde') {
-    const url = `https://raw.githubusercontent.com/lichess-org/chess-openings/master/${letra}.tsv`;
-    const resposta = await fetch(url);
-    if (!resposta.ok) throw new Error(`${letra}.tsv: HTTP ${resposta.status}`);
-    for (const linha of (await resposta.text()).trim().split('\n').slice(1)) {
-      lista.push(linha.split('\t'));
-    }
-  }
-  writeFileSync('public/data/aberturas.json', JSON.stringify(lista));
-  console.log(`aberturas: ${lista.length}`);
-}
-
-if (process.argv.includes('--puzzles')) await puzzles();
-else await aberturas();
+await puzzles();

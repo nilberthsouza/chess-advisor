@@ -1,3 +1,4 @@
+import { Aviso } from '../../ui/Aviso';
 import { Chess } from 'chess.js';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -134,6 +135,7 @@ function Pratica({ final }: { final: Final }) {
       <Tabuleiro
         fen={fen}
         orientacao={final.cor}
+        selo={fim && !demonstrando ? (sucesso ? 'bom' : 'ruim') : perdeu ? 'ruim' : undefined}
         aoMover={
           minhaVez && !perdeu && !fim
             ? (de, para, p) => jogar({ from: de, to: para, promotion: p })
@@ -148,7 +150,7 @@ function Pratica({ final }: { final: Final }) {
         </p>
         <p>{final.licao}</p>
         {minhaVez && !perdeu && !fim && <CampoLance aoEnviar={(t) => jogar(t)} />}
-        <p role="status">{fim ? textoFim : aviso}</p>
+        <Aviso texto={fim ? textoFim : aviso} />
         <div className="botoes">
           <button data-atalho="u" onClick={voltar}>
             Voltar lance

@@ -7,13 +7,13 @@ const assinar = (avisar: () => void) => {
 const ler = () => window.location.hash.replace(/^#\/?/, '');
 
 /** `#/modulo/sub` → cada tela e aba tem endereço próprio, que pode ir para os favoritos. */
-export function useRota(): [modulo: string, sub: string] {
-  const [modulo = '', sub = ''] = useSyncExternalStore(assinar, ler).split('/');
-  return [modulo, sub];
+export function useRota(): [modulo: string, sub: string, item: string] {
+  const [modulo = '', sub = '', item = ''] = useSyncExternalStore(assinar, ler).split('/');
+  return [modulo, sub, item];
 }
 
-export const irPara = (modulo: string, sub = '') => {
-  window.location.hash = `/${modulo}${sub ? `/${sub}` : ''}`;
+export const irPara = (...partes: string[]) => {
+  window.location.hash = `/${partes.filter(Boolean).join('/')}`;
 };
 
 export const apelido = (texto: string) =>

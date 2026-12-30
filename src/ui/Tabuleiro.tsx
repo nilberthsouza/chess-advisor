@@ -13,6 +13,9 @@ interface Props {
   ultimo?: [string, string];
   ocultar?: 'todas' | 'brancas' | 'pretas';
   destaques?: string[];
+  seta?: [string, string];
+  /** Selo grande sobre o tabuleiro quando o exercício termina. */
+  selo?: 'bom' | 'quase' | 'ruim';
 }
 
 const PROMOCOES = [
@@ -22,7 +25,16 @@ const PROMOCOES = [
   ['n', 'Cavalo'],
 ];
 
-export function Tabuleiro({ fen, orientacao = 'w', aoMover, ultimo, ocultar, destaques }: Props) {
+export function Tabuleiro({
+  fen,
+  orientacao = 'w',
+  aoMover,
+  ultimo,
+  ocultar,
+  destaques,
+  seta,
+  selo,
+}: Props) {
   const elemento = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const mover = useRef(aoMover);
@@ -67,18 +79,26 @@ export function Tabuleiro({ fen, orientacao = 'w', aoMover, ultimo, ocultar, des
         dests: (interativo ? destinosLegais(jogo) : new Map()) as Map<Key, Key[]>,
       },
       drawable: {
-        autoShapes: (destaques ?? []).map((casa) => ({ orig: casa as Key, brush: 'green' })),
+        autoShapes: [
+          ...(destaques ?? []).map((casa) => ({ orig: casa as Key, brush: 'green' })),
+          ...(seta ? [{ orig: seta[0] as Key, dest: seta[1] as Key, brush: 'blue' }] : []),
+        ],
       },
     });
-  }, [fen, orientacao, ultimo, interativo, destaques, versao]);
+  }, [fen, orientacao, ultimo, interativo, destaques, seta, versao]);
 
   return (
-    <div className="quadro">
+    <div className={`quadro ${selo ?? ''}`}>
       <div
         ref={elemento}
         className={`tabuleiro ${ocultar ? `ocultar-${ocultar}` : ''}`}
         data-testid="tabuleiro"
       />
+      {selo && (
+        <div className="selo" aria-hidden="true">
+          {{ bom: '✓ Acertou!', quase: 'Quase!', ruim: '✗ Errou' }[selo]}
+        </div>
+      )}
       {promocao && (
         <div className="botoes" role="group" aria-label="Promover para" data-promocao>
           {PROMOCOES.map(([p, nome]) => (

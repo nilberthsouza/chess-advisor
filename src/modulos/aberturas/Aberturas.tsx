@@ -1,11 +1,16 @@
 import { Chess } from 'chess.js';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
-import { useDados, type LinhaAbertura } from '../../core/dados';
 import { avaliarSan } from '../../core/notacao';
+import { Aviso } from '../../ui/Aviso';
+import { apelido, irPara, useRota } from '../../ui/rota';
+import { Linha } from './Linha';
 import { linhasDoPgn, paraPgn } from '../../core/pgn';
 import {
+  chaveDoFen,
+  dominio,
   grupoDaLinha,
+  sufixoDoGrupo,
   GRUPOS,
   posicoesDoRepertorio,
   proximaPosicao,
@@ -30,11 +35,19 @@ const CORES: [Cor, string][] = [
 function useRepertorio(): LinhaRepertorio[] | undefined {
   useEffect(() => {
     void banco.transaction('rw', banco.repertorio, banco.perfil, async () => {
-      if (await banco.perfil.get('repertorio-semeado')) return;
-      await banco.repertorio.bulkAdd(
-        REPERTORIO_PADRAO.map(({ cor, nome, pgn }) => ({ cor, nome, lances: pgn.split(' ') })),
-      );
-      await banco.perfil.put({ chave: 'repertorio-semeado', valor: true });
+      if (!(await banco.perfil.get('repertorio-semeado'))) {
+        await banco.repertorio.bulkAdd(
+          REPERTORIO_PADRAO.map(({ cor, nome, pgn }) => ({ cor, nome, lances: pgn.split(' ') })),
+        );
+        await banco.perfil.put({ chave: 'repertorio-semeado', valor: true });
+      }
+      // Versões antigas terminavam a linha do London entregando o bispo.
+      await banco.repertorio.toCollection().modify((l) => {
+        const padrao = REPERTORIO_PADRAO.find((x) => x.nome === l.nome);
+        if (padrao && l.nome.startsWith('Contra 1.d4: London') && l.lances.at(-1) === 'Bf5') {
+          l.lances = padrao.pgn.split(' ');
+        }
+      });
     });
   }, []);
   return useLiveQuery(() => banco.repertorio.toArray(), []);
@@ -42,54 +55,84 @@ function useRepertorio(): LinhaRepertorio[] | undefined {
 
 const ideiaDe = (nome: string) => REPERTORIO_PADRAO.find((l) => l.nome === nome)?.ideia;
 
-function Aprender() {
-  const linhas = useRepertorio();
-  const [id, setId] = useState<number>();
-  const [passo, setPasso] = useState(0);
-  const linha = linhas?.find((l) => l.id === id) ?? linhas?.[0];
-  if (!linha) return <p>Nenhuma linha. Adicione uma na aba “Repertório”.</p>;
-  const partida = new Chess();
-  let ultimo: [string, string] | undefined;
-  for (const san of linha.lances.slice(0, passo)) {
-    const l = partida.move(san);
-    ultimo = [l.from, l.to];
-  }
+interface Cartaz {
+  id: string;
+  titulo: string;
+  texto: string;
+  rodape?: string;
+  progresso?: number;
+}
+
+function Galeria({ aba, grupos }: { aba: string; grupos: [string, Cartaz[]][] }) {
   return (
-    <section className="treino">
-      <Tabuleiro
-        fen={partida.fen()}
-        orientacao={linha.cor === 'brancas' ? 'w' : 'b'}
-        ultimo={ultimo}
-      />
-      <div className="painel">
-        <Escolha
-          rotulo="Linha"
-          valor={linha.id!}
-          opcoes={linhas!.map((l) => [l.id!, `${l.cor === 'brancas' ? '♔' : '♚'} ${l.nome}`])}
-          aoMudar={(v) => {
-            setId(v);
-            setPasso(0);
-          }}
-        />
-        <p>{ideiaDe(linha.nome) ?? 'Linha adicionada por você.'}</p>
-        <div className="botoes">
-          <button data-atalho="Home" onClick={() => setPasso(0)}>
-            Início
-          </button>
-          <button data-atalho="ArrowLeft" onClick={() => setPasso(Math.max(0, passo - 1))}>
-            Anterior
-          </button>
-          <button
-            data-atalho="ArrowRight"
-            onClick={() => setPasso(Math.min(linha.lances.length, passo + 1))}
-          >
-            Avançar
-          </button>
-        </div>
-        <p className="lances">{paraPgn(linha.lances.slice(0, passo))}</p>
-      </div>
-    </section>
+    <>
+      {grupos.map(([nome, cartazes]) => (
+        <section key={nome}>
+          <h2>{nome}</h2>
+          <ul className="galeria">
+            {cartazes.map((c) => (
+              <li key={c.id}>
+                <a href={`#/aberturas/${aba}/${c.id}`}>
+                  <strong>{c.titulo}</strong>
+                  <span>{c.texto}</span>
+                  {c.rodape && <small>{c.rodape}</small>}
+                  {c.progresso !== undefined && (
+                    <span className="progresso">
+                      <progress max={100} value={c.progresso} />
+                      <small>{c.progresso}% aprendida</small>
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
   );
+}
+
+const semPrefixo = (nome: string) => nome.replace(/^(Caro-Kann|Siciliana|Contra 1\.d4): /, '');
+
+function Linhas() {
+  const linhas = useRepertorio();
+  const [, , item] = useRota();
+  const cartoes = useLiveQuery(async () => {
+    const lista = await banco.cartoes.where('modulo').equals('aberturas').toArray();
+    return new Map(lista.map((c) => [c.id, c]));
+  }, []);
+  if (!linhas) return <p>Carregando…</p>;
+
+  const escolhida = linhas.find((l) => String(l.id) === item);
+  if (escolhida) {
+    return (
+      <Linha
+        key={escolhida.id}
+        voltar={() => irPara('aberturas', 'linhas')}
+        linha={{
+          nome: escolhida.nome,
+          lances: escolhida.lances,
+          lado: escolhida.cor,
+          ideia: ideiaDe(escolhida.nome) ?? 'Linha adicionada por você.',
+          cartao: sufixoDoGrupo(grupoDaLinha(escolhida)),
+        }}
+      />
+    );
+  }
+
+  const grupos = GRUPOS.map(([grupo, nome]): [string, Cartaz[]] => [
+    nome,
+    linhas
+      .filter((l) => grupoDaLinha(l) === grupo)
+      .map((l) => ({
+        id: String(l.id),
+        titulo: semPrefixo(l.nome),
+        texto: ideiaDe(l.nome) ?? 'Linha adicionada por você.',
+        rodape: paraPgn(l.lances.slice(0, 6)),
+        progresso: dominio(l, cartoes ?? new Map()),
+      })),
+  ]).filter(([, lista]) => lista.length);
+  return <Galeria aba="linhas" grupos={grupos} />;
 }
 
 function Treinar() {
@@ -105,8 +148,7 @@ function Treinar() {
   const posicoes = useMemo(() => {
     const doGrupo = (linhas ?? []).filter((l) => grupoDaLinha(l) === grupo);
     const lista = posicoesDoRepertorio(doGrupo, cor);
-    // A Siciliana responde ao mesmo 1.e4 da Caro-Kann: revisões separadas.
-    return grupo === 'siciliana' ? lista.map((p) => ({ ...p, id: `${p.id}:sic` })) : lista;
+    return lista.map((p) => ({ ...p, id: p.id + sufixoDoGrupo(grupo) }));
   }, [linhas, grupo, cor]);
 
   // Quanto da Caro-Kann já foi visto, para saber a hora de passar à Siciliana.
@@ -220,61 +262,68 @@ function Treinar() {
             </>
           )
         )}
-        <p role="status">{aviso}</p>
+        <Aviso texto={aviso} />
         <Placar {...placar} />
       </div>
     </section>
   );
 }
 
-function Nomes() {
-  const { dados, erro } = useDados<LinhaAbertura>('aberturas');
-  const [rodada, setRodada] = useState(0);
-  const [resultado, setResultado] = useState<string | null>(null);
-  const { placar, anotar } = useSessao('aberturas', 'nomes');
-  const questao = useMemo(() => {
-    void rodada;
-    if (!dados) return null;
-    // Linhas curtas e sem subvariantes são as que vale a pena saber de nome.
-    const conhecidas = dados.filter(
-      ([, nome, pgn]) => !nome.includes(',') && pgn.split(' ').length <= 12,
-    );
-    const certa = sortear(conhecidas);
-    const outras = embaralhar(conhecidas.filter((a) => a[1] !== certa[1]));
-    const opcoes = [...new Set([certa[1], ...outras.map((a) => a[1])])].slice(0, 4);
-    return { pgn: certa[2], eco: certa[0], certa: certa[1], opcoes: embaralhar(opcoes) };
-  }, [dados, rodada]);
+const finalDe = (pgn: string) => chaveDoFen(posicaoApos(pgn.split(' ')).fen);
 
-  if (!questao) return <p>{erro || 'Carregando aberturas…'}</p>;
-  const partida = new Chess();
-  partida.loadPgn(questao.pgn);
+function sortearQuestao() {
+  const certa = sortear(REPERTORIO_PADRAO);
+  const final = finalDe(certa.pgn);
+  const outras = embaralhar(
+    REPERTORIO_PADRAO.filter((l) => l.cor === certa.cor && finalDe(l.pgn) !== final),
+  ).slice(0, 3);
+  return { certa, opcoes: embaralhar([certa, ...outras]).map((l) => l.nome) };
+}
+
+function Quiz() {
+  const [questao, setQuestao] = useState(sortearQuestao);
+  const [resultado, setResultado] = useState<string | null>(null);
+  const { placar, anotar } = useSessao('aberturas', 'quiz');
+  const { fen, ultimo } = posicaoApos(questao.certa.pgn.split(' '));
+  const certo = resultado?.startsWith('Certo');
+
   return (
     <section className="treino">
-      <Tabuleiro fen={partida.fen()} />
+      <Tabuleiro
+        fen={fen}
+        ultimo={ultimo}
+        orientacao={questao.certa.cor === 'brancas' ? 'w' : 'b'}
+        selo={resultado === null ? undefined : certo ? 'bom' : 'ruim'}
+      />
       <div className="painel">
-        <p className="lances">{questao.pgn}</p>
-        <p>Que abertura é esta? (nomes em inglês, como no Lichess)</p>
-        <div className="botoes">
+        <h2>Que linha do seu repertório é esta?</h2>
+        <p className="lances">{paraPgn(questao.certa.pgn.split(' '))}</p>
+        <div className="opcoes">
           {questao.opcoes.map((nome, i) => (
             <button
-              data-atalho={'asdf'[i]}
               key={nome}
-              disabled={resultado !== null}
+              data-atalho={'asdf'[i]}
+              className={
+                resultado !== null && nome === questao.certa.nome ? 'opcao-certa' : undefined
+              }
+              disabled={resultado !== null && nome !== questao.certa.nome}
               onClick={() => {
-                const certo = nome === questao.certa;
-                anotar(certo);
-                setResultado(`${certo ? 'Certo' : 'Errado'}: ${questao.certa} (${questao.eco}).`);
+                if (resultado !== null) return;
+                const acertou = nome === questao.certa.nome;
+                anotar(acertou);
+                setResultado(`${acertou ? 'Certo' : 'Errado'}: ${questao.certa.nome}.`);
               }}
             >
               {nome}
             </button>
           ))}
         </div>
-        <p role="status">{resultado}</p>
+        <Aviso texto={resultado} />
+        {resultado !== null && <p className="ideia">{questao.certa.ideia}</p>}
         <button
           data-atalho="n"
           onClick={() => {
-            setRodada((r) => r + 1);
+            setQuestao(sortearQuestao());
             setResultado(null);
           }}
         >
@@ -354,15 +403,18 @@ function Editor() {
           Exportar PGN
         </button>
       </div>
-      <p role="status">{aviso}</p>
+      <Aviso texto={aviso} />
       <ul className="lista">
         {linhas
           ?.filter((l) => l.cor === cor)
           .map((l) => (
             <li key={l.id}>
-              <span>
-                <strong>{l.nome}</strong> {paraPgn(l.lances)}
-              </span>
+              <details>
+                <summary>
+                  <strong>{l.nome}</strong> <small>({l.lances.length} meios-lances)</small>
+                </summary>
+                <p className="lances">{paraPgn(l.lances)}</p>
+              </details>
               <button
                 aria-label={`Apagar ${l.nome}`}
                 onClick={() =>
@@ -389,121 +441,56 @@ function posicaoApos(lances: string[]) {
 }
 
 function Armadilhas() {
-  const [indice, setIndice] = useState(0);
-  const armadilha = ARMADILHAS[indice];
-  const lances = armadilha.pgn.split(' ');
-  const [passo, setPasso] = useState(0);
-  const [treinando, setTreinando] = useState(false);
-  const [aviso, setAviso] = useState('');
-  const { placar, anotar } = useSessao('aberturas', 'armadilhas');
-  const { fen, ultimo } = posicaoApos(lances.slice(0, passo));
-  const vezDe = passo % 2 === 0 ? 'brancas' : 'pretas';
-
-  function reiniciar(treino: boolean) {
-    setPasso(0);
-    setTreinando(treino);
-    setAviso('');
-  }
-
-  /** No treino, o usuário joga o lado de quem arma e o app responde pelo outro. */
-  function tentar(san: string) {
-    if (san !== lances[passo]) {
-      anotar(false);
-      setAviso(`Não é este. O lance é ${lances[passo]}.`);
-      return;
-    }
-    let proximo = passo + 1;
-    if (proximo < lances.length) proximo++;
-    setPasso(proximo);
-    setAviso('Certo.');
-    if (proximo >= lances.length) {
-      anotar(true);
-      setAviso('Armadilha completa!');
-    }
-  }
-
-  function comecarTreino() {
-    reiniciar(true);
-    if (armadilha.quem === 'pretas') setPasso(1);
-  }
-
-  return (
-    <section className="treino">
-      <Tabuleiro
-        fen={fen}
-        ultimo={ultimo}
-        orientacao={armadilha.quem === 'brancas' ? 'w' : 'b'}
-        aoMover={
-          treinando && passo < lances.length && vezDe === armadilha.quem
-            ? (de, para, p) => {
-                const lance = new Chess(fen)
-                  .moves({ verbose: true })
-                  .find((l) => l.from === de && l.to === para && l.promotion === p);
-                if (lance) tentar(lance.san);
-              }
-            : undefined
-        }
+  const [, , item] = useRota();
+  const escolhida = ARMADILHAS.find((a) => apelido(a.nome) === item);
+  if (escolhida) {
+    return (
+      <Linha
+        key={item}
+        voltar={() => irPara('aberturas', 'armadilhas')}
+        linha={{
+          nome: escolhida.nome,
+          lances: escolhida.pgn.split(' '),
+          lado: escolhida.quem,
+          ideia: escolhida.explicacao,
+        }}
       />
-      <div className="painel">
-        <Escolha
-          rotulo="Armadilha"
-          valor={indice}
-          opcoes={ARMADILHAS.map((a, i) => [i, `${a.abertura}: ${a.nome}`])}
-          aoMudar={(i) => {
-            setIndice(i);
-            reiniciar(false);
-          }}
-        />
-        <p>
-          Armam as {armadilha.quem}. {armadilha.explicacao}
-        </p>
-        {treinando ? (
-          <>
-            {passo < lances.length && <CampoLance aoEnviar={(t) => tentar(t)} />}
-            <button data-atalho="r" onClick={() => reiniciar(false)}>
-              Voltar ao estudo
-            </button>
-          </>
-        ) : (
-          <div className="botoes">
-            <button data-atalho="ArrowLeft" onClick={() => setPasso(Math.max(0, passo - 1))}>
-              Anterior
-            </button>
-            <button
-              data-atalho="ArrowRight"
-              onClick={() => setPasso(Math.min(lances.length, passo + 1))}
-            >
-              Avançar
-            </button>
-            <button data-atalho="j" onClick={comecarTreino}>
-              Treinar
-            </button>
-          </div>
-        )}
-        <p className="lances">{paraPgn(lances.slice(0, passo))}</p>
-        <p role="status">{aviso}</p>
-        <Placar {...placar} />
-      </div>
-    </section>
-  );
+    );
+  }
+  const grupos = [...new Set(ARMADILHAS.map((a) => a.abertura))].map((abertura) => {
+    const cartazes = ARMADILHAS.filter((a) => a.abertura === abertura).map((a) => ({
+      id: apelido(a.nome),
+      titulo: a.nome,
+      texto: a.explicacao,
+      rodape: `Armam as ${a.quem}`,
+    }));
+    return [abertura, cartazes] as [string, Cartaz[]];
+  });
+  return <Galeria aba="armadilhas" grupos={grupos} />;
 }
 
 function Temas() {
-  const [indice, setIndice] = useState(0);
-  const tema = TEMAS_DE_ABERTURA[indice];
+  const [, , item] = useRota();
+  const tema = TEMAS_DE_ABERTURA.find((t) => apelido(t.nome) === item);
+  if (!tema) {
+    const cartazes = TEMAS_DE_ABERTURA.map((t) => ({
+      id: apelido(t.nome),
+      titulo: t.nome,
+      texto: t.ideias[0],
+    }));
+    return <Galeria aba="temas" grupos={[['Planos típicos', cartazes]]} />;
+  }
   const { fen, ultimo } = posicaoApos(tema.pgn.split(' '));
   return (
     <section className="treino">
       <Tabuleiro fen={fen} ultimo={ultimo} orientacao={tema.cor === 'brancas' ? 'w' : 'b'} />
       <div className="painel">
-        <Escolha
-          rotulo="Tema"
-          valor={indice}
-          opcoes={TEMAS_DE_ABERTURA.map((t, i) => [i, t.nome])}
-          aoMudar={setIndice}
-        />
+        <button data-atalho="v" onClick={() => irPara('aberturas', 'temas')}>
+          Voltar à lista
+        </button>
+        <h2>{tema.nome}</h2>
         <p className="lances">{paraPgn(tema.pgn.split(' '))}</p>
-        <ul>
+        <ul className="ideias">
           {tema.ideias.map((ideia) => (
             <li key={ideia}>{ideia}</li>
           ))}
@@ -517,12 +504,12 @@ export function Aberturas() {
   return (
     <Abas
       opcoes={[
-        ['Treinar', Treinar],
-        ['Aprender', Aprender],
+        ['Linhas', Linhas],
+        ['Revisar', Treinar],
         ['Armadilhas', Armadilhas],
         ['Temas', Temas],
-        ['Quiz de nomes', Nomes],
-        ['Repertório', Editor],
+        ['Quiz', Quiz],
+        ['Editar', Editor],
       ]}
     />
   );

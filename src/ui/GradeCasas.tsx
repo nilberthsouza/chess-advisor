@@ -1,19 +1,5 @@
 import { CASAS, corDaCasa } from '../core/util';
-
-export const SIMBOLOS: Record<string, string> = {
-  K: '♔',
-  Q: '♕',
-  R: '♖',
-  B: '♗',
-  N: '♘',
-  P: '♙',
-  k: '♚',
-  q: '♛',
-  r: '♜',
-  b: '♝',
-  n: '♞',
-  p: '♟',
-};
+import { Peca } from './Peca';
 
 export const NOMES_PECAS: Record<string, string> = {
   K: 'rei branco',
@@ -52,7 +38,7 @@ export function GradeCasas({ aoClicar, pecas = {}, marcas = {}, anonima }: Props
           }
           onClick={() => aoClicar(casa)}
         >
-          {pecas[casa] ? SIMBOLOS[pecas[casa]] : ''}
+          {pecas[casa] && <Peca letra={pecas[casa]} />}
         </button>
       ))}
     </div>

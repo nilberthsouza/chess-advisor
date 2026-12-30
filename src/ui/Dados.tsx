@@ -1,3 +1,4 @@
+import { Aviso } from './Aviso';
 import { useState, type ChangeEvent } from 'react';
 import { exportar, importar } from '../db/backup';
 import { banco } from '../db/banco';
@@ -44,7 +45,7 @@ export function Dados() {
           <input type="file" accept="application/json,.json" onChange={restaurar} />
         </label>
       </div>
-      <p role="status">{aviso}</p>
+      <Aviso texto={aviso} />
     </section>
   );
 }

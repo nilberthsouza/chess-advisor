@@ -1,3 +1,4 @@
+import { Aviso } from '../../ui/Aviso';
 import { Chess } from 'chess.js';
 import { useCallback, useEffect, useState } from 'react';
 import { candidatos, conferirLinha, sequenciaDeTrocas } from '../../core/calculo';
@@ -140,6 +141,13 @@ function Tatica({
         fen={partida.fen()}
         orientacao={puzzle.fen.split(' ')[1] as 'w' | 'b'}
         ultimo={ultimo}
+        selo={
+          resultado === null || passo > 0
+            ? undefined
+            : resultado.startsWith('Certo')
+              ? 'bom'
+              : 'ruim'
+        }
       />
       <div className="painel">
         <p>
@@ -172,7 +180,7 @@ function Tatica({
           </>
         ) : (
           <>
-            <p role="status">{resultado}</p>
+            <Aviso texto={resultado} />
             <div className="botoes">
               <button data-atalho="ArrowLeft" onClick={() => setPasso(Math.max(0, passo - 1))}>
                 Anterior
@@ -314,7 +322,7 @@ function Visao({
           </>
         ) : (
           <>
-            <p role="status">{resultado}</p>
+            <Aviso texto={resultado} />
             <button data-atalho="n" onClick={proximo}>
               Próximo
             </button>
@@ -368,7 +376,7 @@ function Candidatos() {
           />
         ) : (
           <>
-            <p role="status">{resultado}</p>
+            <Aviso texto={resultado} />
             <button data-atalho="n" onClick={proximo}>
               Próximo
             </button>
@@ -422,7 +430,7 @@ function Trocas() {
           />
         ) : (
           <>
-            <p role="status">{resultado}</p>
+            <Aviso texto={resultado} />
             <button data-atalho="n" onClick={proximo}>
               Próximo
             </button>

@@ -2,11 +2,10 @@ import { Chess } from 'chess.js';
 import { useEffect, useState } from 'react';
 
 export type LinhaPuzzle = [id: string, fen: string, lances: string, rating: number, temas: string];
-export type LinhaAbertura = [eco: string, nome: string, pgn: string];
 
 const cache = new Map<string, Promise<unknown>>();
 
-export function carregar<T>(nome: 'puzzles' | 'aberturas'): Promise<T[]> {
+export function carregar<T>(nome: 'puzzles'): Promise<T[]> {
   let pedido = cache.get(nome);
   if (!pedido) {
     pedido = fetch(`${import.meta.env.BASE_URL}data/${nome}.json`).then((r) => {
@@ -19,7 +18,7 @@ export function carregar<T>(nome: 'puzzles' | 'aberturas'): Promise<T[]> {
   return pedido as Promise<T[]>;
 }
 
-export function useDados<T>(nome: 'puzzles' | 'aberturas') {
+export function useDados<T>(nome: 'puzzles') {
   const [dados, setDados] = useState<T[] | null>(null);
   const [erro, setErro] = useState('');
   useEffect(() => {

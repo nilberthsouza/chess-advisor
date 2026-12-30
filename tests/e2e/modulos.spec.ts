@@ -12,7 +12,7 @@ const ABAS: Record<string, string[]> = {
   notacao: ['Lance → texto', 'Texto → lance', 'Coordenadas', 'Transcrever partida'],
   calculo: ['Táticas', 'Visualização', 'Lances candidatos', 'Trocas'],
   finais: [],
-  aberturas: ['Treinar', 'Aprender', 'Armadilhas', 'Temas', 'Quiz de nomes', 'Repertório'],
+  aberturas: ['Linhas', 'Revisar', 'Armadilhas', 'Temas', 'Quiz', 'Editar'],
   memoria: ['Flash de posição', 'Memorizar partida', 'Sequência de casas'],
   cego: [
     '1. Cor da casa',
@@ -66,7 +66,7 @@ test('cálculo: a solução aparece e o próximo puzzle carrega', async ({ page 
 });
 
 test('aberturas: responde com o repertório semeado', async ({ page }) => {
-  await page.goto('./#/aberturas');
+  await page.goto('./#/aberturas/revisar');
   await page.getByLabel('Seu lance').fill('c6');
   await page.getByRole('button', { name: 'Responder' }).click();
   await expect(page.getByRole('status')).toContainText('Certo: c6');
@@ -110,7 +110,7 @@ test('funciona offline depois da primeira visita', async ({ page, context }) => 
 
 test('nada estoura a largura em telas pequenas, deitadas e grandes', async ({ page }) => {
   test.setTimeout(120_000);
-  const rotas = ['', 'notacao/coordenadas', 'calculo', 'finais', 'aberturas/repertorio'];
+  const rotas = ['', 'notacao/coordenadas', 'calculo', 'finais', 'aberturas/editar'];
   rotas.push('memoria', 'cego/partida-cega', 'tabuleiro', 'dados');
   for (const [width, height] of [
     [320, 568],
@@ -132,4 +132,31 @@ test('nada estoura a largura em telas pequenas, deitadas e grandes', async ({ pa
       }
     }
   }
+});
+
+test('aberturas: escolher a linha, estudar e treinar até o fim', async ({ page }) => {
+  await page.goto('./#/aberturas');
+  await page.getByRole('link', { name: /^Troca Estrutura/ }).click();
+  await expect(page.getByRole('heading', { name: 'Caro-Kann: Troca' })).toBeVisible();
+  await page.getByRole('button', { name: 'Treinar esta linha' }).click();
+  const lances = ['c6', 'd5', 'cxd5', 'Nc6', 'Nf6', 'Bg4', 'Qd7', 'e6'];
+  for (const lance of lances) {
+    await page.getByLabel('Seu lance').fill(lance);
+    await page.getByLabel('Seu lance').press('Enter');
+  }
+  await expect(page.getByRole('status')).toContainText('Linha completa, sem erros!');
+  await expect(page.getByRole('status')).toHaveClass(/bom/);
+  await expect(page.locator('.selo')).toHaveText('✓ Acertou!');
+});
+
+test('memória usa as mesmas peças do tabuleiro', async ({ page }) => {
+  await page.goto('./#/memoria');
+  await page.locator('main [data-atalho="n"]').click();
+  // Depois do tempo de memorização vêm a paleta e a grade para remontar.
+  await expect(page.locator('.teclado piece')).toHaveCount(12, { timeout: 20_000 });
+  await page.locator('.grade [data-casa="e4"]').click();
+  const imagem = await page
+    .locator('.grade piece')
+    .evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(imagem).toContain('svg');
 });

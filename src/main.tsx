@@ -20,7 +20,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       ...gerados.map((n) => base + n),
       ...usados.filter((u) => u.startsWith(location.origin)),
       `${base}data/puzzles.json`,
-      `${base}data/aberturas.json`,
       `${base}motor/stockfish-19-lite-single.js`,
       `${base}motor/stockfish-19-lite-single.wasm`,
     ]);
