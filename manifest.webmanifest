@@ -6,5 +6,79 @@
   "display": "standalone",
   "background_color": "#2f5d46",
   "theme_color": "#2f5d46",
-  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    {
+      "src": "icone.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cálculo",
+      "url": "./#/calculo",
+      "icons": [
+        {
+          "src": "icone.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Aberturas",
+      "url": "./#/aberturas",
+      "icons": [
+        {
+          "src": "icone.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Finais",
+      "url": "./#/finais",
+      "icons": [
+        {
+          "src": "icone.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Xadrez cego",
+      "url": "./#/cego",
+      "icons": [
+        {
+          "src": "icone.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Notação",
+      "url": "./#/notacao",
+      "icons": [
+        {
+          "src": "icone.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Memória",
+      "url": "./#/memoria",
+      "icons": [
+        {
+          "src": "icone.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
 }

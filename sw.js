@@ -1,5 +1,5 @@
 // Funciona offline: rede primeiro nas páginas, cache primeiro no restante.
-const CACHE = 'chess-advisor-v1';
+const CACHE = 'chess-advisor-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 
