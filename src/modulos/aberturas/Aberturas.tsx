@@ -73,9 +73,16 @@ function Aprender() {
         />
         <p>{ideiaDe(linha.nome) ?? 'Linha adicionada por você.'}</p>
         <div className="botoes">
-          <button onClick={() => setPasso(0)}>Início</button>
-          <button onClick={() => setPasso(Math.max(0, passo - 1))}>Anterior</button>
-          <button onClick={() => setPasso(Math.min(linha.lances.length, passo + 1))}>
+          <button data-atalho="Home" onClick={() => setPasso(0)}>
+            Início
+          </button>
+          <button data-atalho="ArrowLeft" onClick={() => setPasso(Math.max(0, passo - 1))}>
+            Anterior
+          </button>
+          <button
+            data-atalho="ArrowRight"
+            onClick={() => setPasso(Math.min(linha.lances.length, passo + 1))}
+          >
             Avançar
           </button>
         </div>
@@ -186,6 +193,7 @@ function Treinar() {
           <p>
             Tudo em dia! Nenhuma posição para revisar agora.{' '}
             <button
+              data-atalho="n"
               onClick={() => {
                 setAtual(sortear(posicoes));
                 setVazio(false);
@@ -247,8 +255,9 @@ function Nomes() {
         <p className="lances">{questao.pgn}</p>
         <p>Que abertura é esta? (nomes em inglês, como no Lichess)</p>
         <div className="botoes">
-          {questao.opcoes.map((nome) => (
+          {questao.opcoes.map((nome, i) => (
             <button
+              data-atalho={'asdf'[i]}
               key={nome}
               disabled={resultado !== null}
               onClick={() => {
@@ -263,6 +272,7 @@ function Nomes() {
         </div>
         <p role="status">{resultado}</p>
         <button
+          data-atalho="n"
           onClick={() => {
             setRodada((r) => r + 1);
             setResultado(null);
@@ -333,12 +343,16 @@ function Editor() {
         <textarea rows={4} value={pgn} onChange={(e) => setPgn(e.target.value)} />
       </label>
       <div className="botoes">
-        <button onClick={() => adicionar(pgn, nome || 'Minha linha')}>Adicionar</button>
-        <label className="botao">
+        <button data-atalho="j" onClick={() => adicionar(pgn, nome || 'Minha linha')}>
+          Adicionar
+        </button>
+        <label data-atalho="i" className="botao">
           Importar arquivo PGN
           <input type="file" accept=".pgn,text/plain" onChange={arquivo} />
         </label>
-        <button onClick={exportar}>Exportar PGN</button>
+        <button data-atalho="x" onClick={exportar}>
+          Exportar PGN
+        </button>
       </div>
       <p role="status">{aviso}</p>
       <ul className="lista">
@@ -446,13 +460,24 @@ function Armadilhas() {
         {treinando ? (
           <>
             {passo < lances.length && <CampoLance aoEnviar={(t) => tentar(t)} />}
-            <button onClick={() => reiniciar(false)}>Voltar ao estudo</button>
+            <button data-atalho="r" onClick={() => reiniciar(false)}>
+              Voltar ao estudo
+            </button>
           </>
         ) : (
           <div className="botoes">
-            <button onClick={() => setPasso(Math.max(0, passo - 1))}>Anterior</button>
-            <button onClick={() => setPasso(Math.min(lances.length, passo + 1))}>Avançar</button>
-            <button onClick={comecarTreino}>Treinar</button>
+            <button data-atalho="ArrowLeft" onClick={() => setPasso(Math.max(0, passo - 1))}>
+              Anterior
+            </button>
+            <button
+              data-atalho="ArrowRight"
+              onClick={() => setPasso(Math.min(lances.length, passo + 1))}
+            >
+              Avançar
+            </button>
+            <button data-atalho="j" onClick={comecarTreino}>
+              Treinar
+            </button>
           </div>
         )}
         <p className="lances">{paraPgn(lances.slice(0, passo))}</p>

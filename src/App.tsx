@@ -1,9 +1,11 @@
-import { lazy, Suspense, useEffect, useSyncExternalStore, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { usePreferencia } from './db/registro';
 import { MODULOS } from './modulos/catalogo';
+import { Atalhos, teclaDe } from './ui/atalhos';
 import { Dados } from './ui/Dados';
 import { Inicio } from './ui/Inicio';
 import { Livre } from './ui/Livre';
+import { useRota } from './ui/rota';
 
 const modulo = (carregar: () => Promise<object>, nome: string) =>
   lazy(async () => ({ default: ((await carregar()) as Record<string, ComponentType>)[nome] }));
@@ -20,24 +22,20 @@ const TELAS: Record<string, ComponentType> = {
   dados: Dados,
 };
 
-const assinar = (avisar: () => void) => {
-  window.addEventListener('hashchange', avisar);
-  return () => window.removeEventListener('hashchange', avisar);
-};
-const lerRota = () => window.location.hash.replace(/^#\/?/, '');
-
 const LINKS = [
-  { id: '', nome: 'Início' },
-  ...MODULOS.map(({ id, nome }) => ({ id, nome })),
-  { id: 'tabuleiro', nome: 'Tabuleiro' },
-  { id: 'dados', nome: 'Dados' },
+  { id: '', nome: 'Início', icone: '♔' },
+  ...MODULOS,
+  { id: 'tabuleiro', nome: 'Tabuleiro', icone: '▦' },
+  { id: 'dados', nome: 'Dados', icone: '⚙' },
 ];
 
+const TEMAS = ['auto', 'claro', 'escuro'] as const;
+
 export function App() {
-  const rota = useSyncExternalStore(assinar, lerRota);
+  const [rota] = useRota();
   const Tela = TELAS[rota] ?? Inicio;
   const info = MODULOS.find((m) => m.id === rota);
-  const [tema, setTema] = usePreferencia<'auto' | 'claro' | 'escuro'>('tema', 'auto');
+  const [tema, setTema] = usePreferencia<(typeof TEMAS)[number]>('tema', 'auto');
 
   useEffect(() => {
     void navigator.storage?.persist?.();
@@ -45,6 +43,15 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.tema = tema;
   }, [tema]);
+  useEffect(() => {
+    const nome = LINKS.find((l) => l.id === rota)?.nome;
+    document.title = rota && nome ? `${nome} · Chess Advisor` : 'Chess Advisor';
+    window.scrollTo(0, 0);
+    // A aba ativa do menu fica à vista na barra rolável do celular.
+    document
+      .querySelector('nav a[aria-current="page"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [rota]);
 
   return (
     <div className="app">
@@ -60,29 +67,46 @@ export function App() {
       </a>
       <header>
         <a className="marca" href="#/">
-          ♞ Chess Advisor
+          <span aria-hidden="true">♞</span> Chess Advisor
         </a>
         <nav aria-label="Principal">
           {LINKS.map((l) => (
             <a key={l.id} href={`#/${l.id}`} aria-current={rota === l.id ? 'page' : undefined}>
+              <span className="icone" aria-hidden="true">
+                {l.icone}
+              </span>
               {l.nome}
+              <kbd aria-hidden="true">g {teclaDe(l.id)}</kbd>
             </a>
           ))}
+        </nav>
+        <div className="ferramentas">
           <button
-            onClick={() =>
-              setTema(tema === 'auto' ? 'claro' : tema === 'claro' ? 'escuro' : 'auto')
-            }
+            data-atalho="t"
+            onClick={() => setTema(TEMAS[(TEMAS.indexOf(tema) + 1) % TEMAS.length])}
           >
             Tema: {tema}
           </button>
-        </nav>
+          <button
+            aria-label="Atalhos de teclado"
+            onClick={() => window.dispatchEvent(new Event('abrir-atalhos'))}
+          >
+            ⌨ ?
+          </button>
+        </div>
       </header>
       <main id="conteudo" tabIndex={-1}>
-        {info && <h1>{info.nome}</h1>}
+        {info && (
+          <div className="titulo">
+            <h1>{info.nome}</h1>
+            <p>{info.descricao}</p>
+          </div>
+        )}
         <Suspense fallback={<p>Carregando…</p>}>
           <Tela key={rota} />
         </Suspense>
       </main>
+      <Atalhos />
     </div>
   );
 }

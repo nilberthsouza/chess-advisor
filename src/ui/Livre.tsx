@@ -23,9 +23,15 @@ export function Livre() {
         />
         <div className="painel">
           <div className="botoes">
-            <button onClick={() => setOrientacao(orientacao === 'w' ? 'b' : 'w')}>Girar</button>
-            <button onClick={() => setLances(lances.slice(0, -1))}>Desfazer</button>
-            <button onClick={() => setLances([])}>Reiniciar</button>
+            <button data-atalho="v" onClick={() => setOrientacao(orientacao === 'w' ? 'b' : 'w')}>
+              Girar
+            </button>
+            <button data-atalho="u" onClick={() => setLances(lances.slice(0, -1))}>
+              Desfazer
+            </button>
+            <button data-atalho="r" onClick={() => setLances([])}>
+              Reiniciar
+            </button>
           </div>
           <h2>Lances</h2>
           <p data-testid="lances" aria-live="polite">

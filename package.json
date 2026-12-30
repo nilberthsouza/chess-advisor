@@ -20,6 +20,7 @@
     "dados": "node scripts/gerar-dados.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.2",
     "@lichess-org/chessground": "^10.5.0",
     "chess.js": "^1.4.0",
     "dexie": "^4.4.7",

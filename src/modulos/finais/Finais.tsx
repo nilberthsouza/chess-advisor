@@ -6,6 +6,7 @@ import { paraPgn } from '../../core/pgn';
 import { banco } from '../../db/banco';
 import { revisarCartao, useSessao } from '../../db/registro';
 import { CampoLance, Escolha, Placar } from '../../ui/comum';
+import { irPara, useRota } from '../../ui/rota';
 import { Tabuleiro } from '../../ui/Tabuleiro';
 import { FINAIS, type Final } from './lista';
 
@@ -149,9 +150,17 @@ function Pratica({ final }: { final: Final }) {
         {minhaVez && !perdeu && !fim && <CampoLance aoEnviar={(t) => jogar(t)} />}
         <p role="status">{fim ? textoFim : aviso}</p>
         <div className="botoes">
-          <button onClick={voltar}>Voltar lance</button>
-          <button onClick={() => reiniciar()}>Reiniciar</button>
-          <button aria-pressed={demonstrando} onClick={() => reiniciar(!demonstrando)}>
+          <button data-atalho="u" onClick={voltar}>
+            Voltar lance
+          </button>
+          <button data-atalho="r" onClick={() => reiniciar()}>
+            Reiniciar
+          </button>
+          <button
+            data-atalho="d"
+            aria-pressed={demonstrando}
+            onClick={() => reiniciar(!demonstrando)}
+          >
             {demonstrando ? 'Parar demonstração' : 'Ver demonstração'}
           </button>
         </div>
@@ -163,7 +172,8 @@ function Pratica({ final }: { final: Final }) {
 }
 
 export function Finais() {
-  const [id, setId] = useState(FINAIS[0].id);
+  const [, sub] = useRota();
+  const id = FINAIS.some((x) => x.id === sub) ? sub : FINAIS[0].id;
   const vencidos = useLiveQuery(async () => {
     const agora = new Date().toISOString();
     const cartoes = await banco.cartoes.where('modulo').equals('finais').toArray();
@@ -179,7 +189,7 @@ export function Finais() {
           x.id,
           `${x.grupo}: ${x.nome}${vencidos?.has(`final:${x.id}`) ? ' (revisar)' : ''}`,
         ])}
-        aoMudar={setId}
+        aoMudar={(v) => irPara('finais', v)}
       />
       <Pratica key={final.id} final={final} />
     </>

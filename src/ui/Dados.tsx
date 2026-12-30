@@ -36,8 +36,10 @@ export function Dados() {
         não perder o histórico ou para trocar de aparelho.
       </p>
       <div className="botoes">
-        <button onClick={baixar}>Exportar backup</button>
-        <label className="botao">
+        <button data-atalho="x" onClick={baixar}>
+          Exportar backup
+        </button>
+        <label data-atalho="i" className="botao">
           Importar backup
           <input type="file" accept="application/json,.json" onChange={restaurar} />
         </label>

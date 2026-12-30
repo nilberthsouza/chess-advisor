@@ -166,17 +166,25 @@ function Tatica({
                 );
               }}
             />
-            <button onClick={() => concluir(false, `Solução: ${solucao}`)}>Mostrar solução</button>
+            <button data-atalho="s" onClick={() => concluir(false, `Solução: ${solucao}`)}>
+              Mostrar solução
+            </button>
           </>
         ) : (
           <>
             <p role="status">{resultado}</p>
             <div className="botoes">
-              <button onClick={() => setPasso(Math.max(0, passo - 1))}>Anterior</button>
-              <button onClick={() => setPasso(Math.min(puzzle.solucao.length, passo + 1))}>
+              <button data-atalho="ArrowLeft" onClick={() => setPasso(Math.max(0, passo - 1))}>
+                Anterior
+              </button>
+              <button
+                data-atalho="ArrowRight"
+                onClick={() => setPasso(Math.min(puzzle.solucao.length, passo + 1))}
+              >
                 Avançar
               </button>
               <button
+                data-atalho="m"
                 onClick={() => {
                   setAvaliacao('Analisando…');
                   analisar(partida.fen()).then(
@@ -194,7 +202,9 @@ function Tatica({
               >
                 Avaliar com o motor
               </button>
-              <button onClick={proximo}>Próximo</button>
+              <button data-atalho="n" onClick={proximo}>
+                Próximo
+              </button>
             </div>
             <p>{avaliacao}</p>
           </>
@@ -305,7 +315,9 @@ function Visao({
         ) : (
           <>
             <p role="status">{resultado}</p>
-            <button onClick={proximo}>Próximo</button>
+            <button data-atalho="n" onClick={proximo}>
+              Próximo
+            </button>
           </>
         )}
       </div>
@@ -357,7 +369,9 @@ function Candidatos() {
         ) : (
           <>
             <p role="status">{resultado}</p>
-            <button onClick={proximo}>Próximo</button>
+            <button data-atalho="n" onClick={proximo}>
+              Próximo
+            </button>
           </>
         )}
         <Placar {...placar} />
@@ -409,7 +423,9 @@ function Trocas() {
         ) : (
           <>
             <p role="status">{resultado}</p>
-            <button onClick={proximo}>Próximo</button>
+            <button data-atalho="n" onClick={proximo}>
+              Próximo
+            </button>
           </>
         )}
         <Placar {...placar} />

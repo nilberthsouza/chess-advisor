@@ -14,7 +14,13 @@ Responsivo, sem conta e sem servidor — o progresso fica no seu aparelho.
 - **Memória:** reconstruir posições, decorar partidas, sequência de casas.
 - **Xadrez cego:** seis níveis, até a partida às cegas contra o motor.
 
-Funciona offline depois da primeira visita.
+Funciona offline depois da primeira visita e pode ser instalado como app.
+
+## Atalhos
+
+Aperte `?` em qualquer tela para ver a lista. `g` + letra abre uma tela (`g c` = cálculo), os números
+trocam de aba, `/` vai ao campo do lance e cada botão mostra a sua tecla. Cada aba e cada final têm
+endereço próprio (por exemplo `#/finais/lucena`), que pode ir para os favoritos.
 
 ## Desenvolver
 

@@ -107,3 +107,29 @@ test('funciona offline depois da primeira visita', async ({ page, context }) => 
   await page.getByRole('link', { name: 'Cálculo' }).first().click();
   await expect(page.getByLabel('Linha completa')).toBeVisible();
 });
+
+test('nada estoura a largura em telas pequenas, deitadas e grandes', async ({ page }) => {
+  test.setTimeout(120_000);
+  const rotas = ['', 'notacao/coordenadas', 'calculo', 'finais', 'aberturas/repertorio'];
+  rotas.push('memoria', 'cego/partida-cega', 'tabuleiro', 'dados');
+  for (const [width, height] of [
+    [320, 568],
+    [740, 360],
+    [900, 700],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const rota of rotas) {
+      // Carga limpa: não medir a tela anterior enquanto o módulo novo chega.
+      await page.goto('about:blank');
+      await page.goto(`./#/${rota}`);
+      await page.waitForTimeout(400);
+      expect(await semSobra(page), `${rota} ${width}x${height}`).toBeLessThanOrEqual(0);
+      const tabuleiro = page.locator('main .tabuleiro, main .grade').first();
+      if (await tabuleiro.count()) {
+        const caixa = (await tabuleiro.boundingBox())!;
+        expect(caixa.width, `tabuleiro ${rota} ${width}`).toBeGreaterThan(250);
+      }
+    }
+  }
+});

@@ -30,9 +30,17 @@ export function Inicio() {
   return (
     <>
       <h1>Seu treino</h1>
-      <p data-testid="sequencia">
-        Dias seguidos: <strong>{diasSeguidos(estatisticas.map((e) => e.dia))}</strong>
-      </p>
+      <div className="destaques">
+        <p data-testid="sequencia">
+          Dias seguidos: <strong>{diasSeguidos(estatisticas.map((e) => e.dia))}</strong>
+        </p>
+        <p>
+          Exercícios hoje: <strong>{porDia.at(-1)}</strong>
+        </p>
+        <p>
+          Para revisar: <strong>{dados?.pendentes.length ?? 0}</strong>
+        </p>
+      </div>
       <ul className="cartoes">
         {MODULOS.map((m) => {
           const doModulo = estatisticas.filter((e) => e.modulo === m.id);
@@ -43,6 +51,9 @@ export function Inicio() {
           return (
             <li key={m.id}>
               <a href={`#/${m.id}`}>
+                <span className="icone" aria-hidden="true">
+                  {m.icone}
+                </span>
                 <strong>{m.nome}</strong>
                 <span>{m.descricao}</span>
                 <small>

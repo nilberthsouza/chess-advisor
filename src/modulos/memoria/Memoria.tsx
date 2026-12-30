@@ -91,7 +91,7 @@ function Flash() {
         </p>
         {fase === 'montando' && (
           <>
-            <div className="teclado" role="group" aria-label="Peça a colocar">
+            <div className="teclado" role="group" aria-label="Peça a colocar" data-paleta>
               {Object.entries(SIMBOLOS).map(([p, s]) => (
                 <button
                   key={p}
@@ -103,14 +103,20 @@ function Flash() {
                   {s}
                 </button>
               ))}
-              <button aria-pressed={peca === ''} onClick={() => setPeca('')}>
+              <button data-atalho="0" aria-pressed={peca === ''} onClick={() => setPeca('')}>
                 Apagar
               </button>
             </div>
-            <button onClick={conferir}>Conferir</button>
+            <button data-atalho="n" onClick={conferir}>
+              Conferir
+            </button>
           </>
         )}
-        {(fase === 'parado' || fase === 'fim') && <button onClick={iniciar}>Nova posição</button>}
+        {(fase === 'parado' || fase === 'fim') && (
+          <button data-atalho="n" onClick={iniciar}>
+            Nova posição
+          </button>
+        )}
         <p role="status">{fase === 'vendo' ? 'Memorize…' : aviso}</p>
         <Placar {...placar} />
       </div>
@@ -193,15 +199,26 @@ function MemorizarPartida() {
           <>
             <p>Estude: {lances.join(' ')}</p>
             <div className="botoes">
-              <button onClick={() => setAtual(Math.max(0, atual - 1))}>Anterior</button>
-              <button onClick={() => setAtual(Math.min(lances.length, atual + 1))}>Avançar</button>
-              <button onClick={() => reiniciar('repetir')}>Já decorei</button>
+              <button data-atalho="ArrowLeft" onClick={() => setAtual(Math.max(0, atual - 1))}>
+                Anterior
+              </button>
+              <button
+                data-atalho="ArrowRight"
+                onClick={() => setAtual(Math.min(lances.length, atual + 1))}
+              >
+                Avançar
+              </button>
+              <button data-atalho="j" onClick={() => reiniciar('repetir')}>
+                Já decorei
+              </button>
             </div>
           </>
         ) : (
           <>
             {atual < lances.length && <CampoLance aoEnviar={(t) => tentar(t.replace(/0/g, 'O'))} />}
-            <button onClick={() => reiniciar('estudo')}>Rever</button>
+            <button data-atalho="r" onClick={() => reiniciar('estudo')}>
+              Rever
+            </button>
           </>
         )}
         <p role="status">{aviso}</p>
@@ -249,6 +266,7 @@ function Sequencia() {
       <div className="painel">
         <p>Repita a sequência de casas, que cresce a cada rodada.</p>
         <button
+          data-atalho="n"
           onClick={() => {
             setAviso('Observe…');
             mostrar([sortear(CASAS)]);

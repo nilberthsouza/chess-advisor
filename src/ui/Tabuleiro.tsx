@@ -80,10 +80,11 @@ export function Tabuleiro({ fen, orientacao = 'w', aoMover, ultimo, ocultar, des
         data-testid="tabuleiro"
       />
       {promocao && (
-        <div className="botoes" role="group" aria-label="Promover para">
+        <div className="botoes" role="group" aria-label="Promover para" data-promocao>
           {PROMOCOES.map(([p, nome]) => (
             <button
               key={p}
+              data-atalho={p}
               onClick={() => {
                 setPromocao(null);
                 mover.current?.(promocao[0], promocao[1], p);

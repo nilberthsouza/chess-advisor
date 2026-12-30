@@ -30,6 +30,7 @@ function CorDaCasa() {
       <div className="botoes">
         {(['clara', 'escura'] as const).map((cor) => (
           <button
+            data-atalho={cor[0]}
             key={cor}
             onClick={() => {
               const certo = cor === corDaCasa(casa);
@@ -119,10 +120,15 @@ function Trajetorias() {
               {!opcoesTour.length && ' Sem saídas!'}
             </p>
             <div className="botoes">
-              <button onClick={() => setTour(tour.slice(0, Math.max(1, tour.length - 1)))}>
+              <button
+                data-atalho="u"
+                onClick={() => setTour(tour.slice(0, Math.max(1, tour.length - 1)))}
+              >
                 Desfazer
               </button>
-              <button onClick={() => setTour([sortear(CASAS)])}>Recomeçar</button>
+              <button data-atalho="r" onClick={() => setTour([sortear(CASAS)])}>
+                Recomeçar
+              </button>
             </div>
           </>
         ) : (
@@ -276,12 +282,15 @@ function Partida({ parcial }: { parcial?: boolean }) {
         {minhaVez && !fim && <CampoLance aoEnviar={(t) => jogar(t.replace(/0/g, 'O'))} />}
         <div className="botoes">
           {temDitado() && minhaVez && !fim && (
-            <button onClick={() => ouvir((t) => jogar(ditadoParaSan(t)))}>Ditar lance</button>
+            <button data-atalho="i" onClick={() => ouvir((t) => jogar(ditadoParaSan(t)))}>
+              Ditar lance
+            </button>
           )}
-          <button aria-pressed={voz} onClick={() => setVoz(!voz)}>
+          <button data-atalho="v" aria-pressed={voz} onClick={() => setVoz(!voz)}>
             Voz
           </button>
           <button
+            data-atalho="p"
             aria-pressed={espiando}
             onClick={() => {
               if (!espiando) setEspiadas(espiadas + 1);
@@ -290,10 +299,12 @@ function Partida({ parcial }: { parcial?: boolean }) {
           >
             Espiar ({espiadas})
           </button>
-          <button aria-pressed={verLances} onClick={() => setVerLances(!verLances)}>
+          <button data-atalho="l" aria-pressed={verLances} onClick={() => setVerLances(!verLances)}>
             Lista de lances
           </button>
-          <button onClick={() => nova()}>Nova partida</button>
+          <button data-atalho="n" onClick={() => nova()}>
+            Nova partida
+          </button>
         </div>
         {verLances && <p>{paraPgn(historico) || 'Nenhum lance.'}</p>}
         <p role="status">{fim ? textoFim : aviso}</p>
@@ -341,7 +352,9 @@ function Perguntas() {
       />
       <p>Acompanhe sem tabuleiro:</p>
       <p className="lances">{paraPgn(lances)}</p>
-      <button onClick={() => falar(lances.map(lanceFalado).join('. '))}>Ouvir</button>
+      <button data-atalho="v" onClick={() => falar(lances.map(lanceFalado).join('. '))}>
+        Ouvir
+      </button>
       <p>
         <strong>{pergunta.texto}</strong>
       </p>
@@ -355,8 +368,12 @@ function Perguntas() {
         }}
       />
       <div className="botoes">
-        <button onClick={() => setEspiar(!espiar)}>Espiar</button>
-        <button onClick={outra}>Pular</button>
+        <button data-atalho="p" onClick={() => setEspiar(!espiar)}>
+          Espiar
+        </button>
+        <button data-atalho="n" onClick={outra}>
+          Pular
+        </button>
       </div>
       {espiar && <Tabuleiro fen={fen} />}
       <p role="status">{aviso}</p>

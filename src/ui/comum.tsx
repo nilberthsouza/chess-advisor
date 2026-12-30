@@ -1,13 +1,24 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { apelido, irPara, useRota } from './rota';
 
 export function Abas({ opcoes }: { opcoes: [string, () => ReactNode][] }) {
-  const [ativa, setAtiva] = useState(0);
+  const [modulo, sub] = useRota();
+  const ativa = Math.max(
+    0,
+    opcoes.findIndex(([nome]) => apelido(nome) === sub),
+  );
   const Conteudo = opcoes[ativa][1];
   return (
     <>
       <div className="botoes abas" role="tablist">
         {opcoes.map(([nome], i) => (
-          <button key={nome} role="tab" aria-selected={i === ativa} onClick={() => setAtiva(i)}>
+          <button
+            data-atalho={i + 1}
+            key={nome}
+            role="tab"
+            aria-selected={i === ativa}
+            onClick={() => irPara(modulo, apelido(opcoes[i][0]))}
+          >
             {nome}
           </button>
         ))}
@@ -110,7 +121,12 @@ export function CampoLance({
       </label>
       <div className="botoes">
         <button type="submit">Responder</button>
-        <button type="button" aria-pressed={teclado} onClick={() => setTeclado((v) => !v)}>
+        <button
+          data-atalho="k"
+          type="button"
+          aria-pressed={teclado}
+          onClick={() => setTeclado((v) => !v)}
+        >
           Teclado de lances
         </button>
       </div>

@@ -132,7 +132,9 @@ function ExercicioLance({ modo }: { modo: 'escrever' | 'executar' }) {
           </>
         )}
         <p role="status">{aviso}</p>
-        <button onClick={() => proximo()}>Próximo</button>
+        <button data-atalho="n" onClick={() => proximo()}>
+          Próximo
+        </button>
         <Placar {...placar} />
       </div>
     </section>
@@ -201,6 +203,7 @@ function Coordenadas() {
           <div className="botoes">
             {(['clara', 'escura'] as const).map((cor) => (
               <button
+                data-atalho={cor[0]}
                 key={cor}
                 onClick={() => responder(cor === corDaCasa(alvo), `${alvo} é ${corDaCasa(alvo)}`)}
               >
@@ -216,6 +219,7 @@ function Coordenadas() {
           />
         )}
         <button
+          data-atalho="j"
           onClick={() => {
             setRestante(30);
             setPontos(0);
@@ -228,7 +232,9 @@ function Coordenadas() {
           <p>
             {restante > 0 ? `Tempo: ${restante}s` : 'Fim do desafio.'} Pontos: {pontos}
             {restante === 0 && (
-              <button onClick={() => setRestante(null)}>Voltar ao treino livre</button>
+              <button data-atalho="n" onClick={() => setRestante(null)}>
+                Voltar ao treino livre
+              </button>
             )}
           </p>
         )}
