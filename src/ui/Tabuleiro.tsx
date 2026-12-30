@@ -1,28 +1,39 @@
 import { Chessground } from '@lichess-org/chessground';
 import type { Api } from '@lichess-org/chessground/api';
+import type { Key } from '@lichess-org/chessground/types';
 import { Chess } from 'chess.js';
 import { useEffect, useRef, useState } from 'react';
-import { destinosLegais, jogar } from '../core/xadrez';
+import { destinosLegais } from '../core/xadrez';
 
-export function Tabuleiro() {
+interface Props {
+  fen: string;
+  orientacao?: 'w' | 'b';
+  /** Se presente, o usuário pode mover as peças de quem tem a vez. */
+  aoMover?: (de: string, para: string, promocao?: string) => void;
+  ultimo?: [string, string];
+  ocultar?: 'todas' | 'brancas' | 'pretas';
+  destaques?: string[];
+}
+
+const PROMOCOES = [
+  ['q', 'Dama'],
+  ['r', 'Torre'],
+  ['b', 'Bispo'],
+  ['n', 'Cavalo'],
+];
+
+export function Tabuleiro({ fen, orientacao = 'w', aoMover, ultimo, ocultar, destaques }: Props) {
   const elemento = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
-  const partida = useRef(new Chess());
-  const [lances, setLances] = useState<string[]>([]);
-  const [invertido, setInvertido] = useState(false);
+  const mover = useRef(aoMover);
+  const posicao = useRef(fen);
+  const [promocao, setPromocao] = useState<[string, string] | null>(null);
+  const [versao, setVersao] = useState(0);
 
-  function sincronizar(ultimo?: [string, string]) {
-    const jogo = partida.current;
-    const cor = jogo.turn() === 'w' ? 'white' : 'black';
-    api.current?.set({
-      fen: jogo.fen(),
-      turnColor: cor,
-      check: jogo.isCheck(),
-      lastMove: ultimo as never,
-      movable: { color: cor, dests: destinosLegais(jogo) },
-    });
-    setLances(jogo.history());
-  }
+  useEffect(() => {
+    mover.current = aoMover;
+    posicao.current = fen;
+  });
 
   useEffect(() => {
     api.current = Chessground(elemento.current!, {
@@ -30,41 +41,59 @@ export function Tabuleiro() {
         free: false,
         events: {
           after: (de, para) => {
-            jogar(partida.current, de, para);
-            sincronizar([de, para]);
+            const peca = new Chess(posicao.current).get(de as never);
+            if (peca?.type === 'p' && /[18]$/.test(para)) setPromocao([de, para]);
+            else mover.current?.(de, para);
+            setVersao((v) => v + 1); // volta à posição oficial se o lance não for aceito
           },
         },
       },
     });
-    sincronizar();
     return () => api.current?.destroy();
   }, []);
 
+  const interativo = Boolean(aoMover);
   useEffect(() => {
-    api.current?.set({ orientation: invertido ? 'black' : 'white' });
-    api.current?.redrawAll();
-  }, [invertido]);
-
-  function reiniciar() {
-    partida.current.reset();
-    sincronizar();
-  }
+    const jogo = new Chess(fen);
+    const cor = jogo.turn() === 'w' ? 'white' : 'black';
+    api.current?.set({
+      fen,
+      orientation: orientacao === 'w' ? 'white' : 'black',
+      turnColor: cor,
+      check: jogo.isCheck(),
+      lastMove: (ultimo ?? []) as Key[],
+      movable: {
+        color: interativo ? cor : undefined,
+        dests: (interativo ? destinosLegais(jogo) : new Map()) as Map<Key, Key[]>,
+      },
+      drawable: {
+        autoShapes: (destaques ?? []).map((casa) => ({ orig: casa as Key, brush: 'green' })),
+      },
+    });
+  }, [fen, orientacao, ultimo, interativo, destaques, versao]);
 
   return (
-    <section className="treino">
-      <div ref={elemento} className="tabuleiro" data-testid="tabuleiro" />
-      <div className="painel">
-        <div className="botoes">
-          <button onClick={() => setInvertido((v) => !v)}>Girar</button>
-          <button onClick={reiniciar}>Reiniciar</button>
+    <div className="quadro">
+      <div
+        ref={elemento}
+        className={`tabuleiro ${ocultar ? `ocultar-${ocultar}` : ''}`}
+        data-testid="tabuleiro"
+      />
+      {promocao && (
+        <div className="botoes" role="group" aria-label="Promover para">
+          {PROMOCOES.map(([p, nome]) => (
+            <button
+              key={p}
+              onClick={() => {
+                setPromocao(null);
+                mover.current?.(promocao[0], promocao[1], p);
+              }}
+            >
+              {nome}
+            </button>
+          ))}
         </div>
-        <h2>Lances</h2>
-        <p data-testid="lances" aria-live="polite">
-          {lances.length
-            ? lances.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${san}` : san)).join(' ')
-            : 'Nenhum lance ainda. Mova uma peça.'}
-        </p>
-      </div>
-    </section>
+      )}
+    </div>
   );
 }

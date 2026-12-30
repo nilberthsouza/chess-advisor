@@ -12,14 +12,21 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "e2e": "playwright test",
-    "prepare": "node scripts/instalar-hooks.mjs"
+    "prepare": "node scripts/instalar-hooks.mjs",
+    "motor": "node scripts/copiar-motor.mjs",
+    "predev": "npm run motor",
+    "prebuild": "npm run motor",
+    "publicar": "node scripts/publicar.mjs",
+    "dados": "node scripts/gerar-dados.mjs"
   },
   "dependencies": {
     "@lichess-org/chessground": "^10.5.0",
     "chess.js": "^1.4.0",
     "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "stockfish": "^19.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

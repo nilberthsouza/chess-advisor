@@ -135,3 +135,207 @@ h2 {
   height: 14px;
   line-height: 14px;
 }
+
+/* Tema escolhido pelo usuário (o automático segue o sistema). */
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --fundo: #f6f5f1;
+  --cartao: #fff;
+  --texto: #1d211e;
+  --destaque: #2f5d46;
+  --borda: #d8d6cd;
+}
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #151816;
+  --cartao: #1f2421;
+  --texto: #e8ebe8;
+  --destaque: #8fc7a7;
+  --borda: #363d38;
+}
+.pular {
+  position: absolute;
+  left: -999px;
+}
+.pular:focus {
+  left: 8px;
+  top: 8px;
+  z-index: 10;
+  background: var(--cartao);
+  padding: 8px;
+}
+.painel {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+.painel p {
+  margin: 0;
+}
+.quadro {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.quadro .tabuleiro {
+  width: min(92vw, max(280px, calc(100dvh - 220px)), 600px);
+}
+.abas {
+  margin-bottom: 12px;
+}
+button[aria-pressed='true'],
+button[aria-selected='true'] {
+  border-color: var(--destaque);
+  color: var(--destaque);
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.6;
+}
+.escolha,
+.campo label {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-width: 420px;
+}
+.campo {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+select,
+input,
+textarea {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--cartao);
+  color: inherit;
+  font: inherit;
+}
+.teclado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.teclado button {
+  min-width: 44px;
+  justify-content: center;
+}
+.teclado .peca {
+  font-size: 1.6rem;
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: min(100%, max(280px, calc(100dvh - 220px)), 600px);
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.casa {
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: 1;
+  color: #111;
+  font-size: min(8vw, 44px);
+  line-height: 1;
+}
+.casa.clara {
+  background: #f0d9b5;
+}
+.casa.escura {
+  background: #b58863;
+}
+.casa.ativa {
+  background: #4a7fd0;
+}
+.casa.certa {
+  background: #5fae6e;
+}
+.casa.errada {
+  background: #d0655c;
+}
+.grande {
+  font-size: 4rem;
+  font-weight: 700;
+  margin: 0;
+}
+.lances {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ocultar-todas piece,
+.ocultar-brancas piece.white,
+.ocultar-pretas piece.black {
+  opacity: 0;
+}
+.lista {
+  padding: 0;
+  list-style: none;
+  width: 100%;
+}
+.lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--borda);
+}
+.cartoes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.cartoes a {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--cartao);
+}
+.barras {
+  display: flex;
+  gap: 4px;
+  height: 120px;
+}
+.barras div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+}
+.barras span {
+  width: 100%;
+  background: var(--destaque);
+  border-radius: 3px 3px 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabuleiro piece {
+    transition: none !important;
+  }
+}
+/* Na coluna automática do desktop, "100%" não tem referência e a grade sumiria. */
+@media (min-width: 900px) {
+  .treino > .grade {
+    width: min(55vw, 600px, max(320px, calc(100dvh - 220px)));
+  }
+}
+.tabuleiro coords.files,
+.tabuleiro coords.files coord {
+  text-transform: lowercase;
+}

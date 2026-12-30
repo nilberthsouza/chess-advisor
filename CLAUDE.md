@@ -3,7 +3,8 @@
 - Interface, documentação e nomes do domínio em pt-BR.
 - **Nunca adicionar assistente de IA como autor, coautor ou colaborador**: sem trailers de coautoria,
   sem rodapé de "gerado por" em commits ou PRs, sem convite no repositório. O hook `.githooks/commit-msg`
-  e o CI verificam isso (`scripts/verificar-autoria.sh`).
+  verifica isso (`scripts/verificar-autoria.sh`).
+- O CI está desativado a pedido: não reativar. Publicar com `npm run publicar`.
 - Antes de concluir: `npm run lint`, `npm test`, `npm run e2e`, `npm run build`.
 - Sem backend e sem telemetria. Dados do usuário só no IndexedDB (`src/db/`); mudança de esquema exige
   migração e nova `VERSAO_ESQUEMA`, sem quebrar backups antigos.

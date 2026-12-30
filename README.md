@@ -5,10 +5,16 @@ Responsivo, sem conta e sem servidor — o progresso fica no seu aparelho.
 
 **Abrir:** https://nilberthsouza.github.io/chess-advisor/
 
-## Estado atual
+## O que tem
 
-Fase 0 (fundação): tabuleiro livre, navegação e backup dos dados. Os módulos de treino chegam nas
-próximas fases, descritas em [PLANO.md](PLANO.md).
+- **Notação:** escrever e executar lances, coordenadas, transcrever partidas.
+- **Cálculo:** táticas com a linha inteira, visualização, lances candidatos, trocas.
+- **Finais:** 15 posições clássicas para jogar contra o motor.
+- **Aberturas:** Caro-Kann, 1.e4, respostas a 1.d4 e Siciliana; armadilhas, temas e quiz de nomes.
+- **Memória:** reconstruir posições, decorar partidas, sequência de casas.
+- **Xadrez cego:** seis níveis, até a partida às cegas contra o motor.
+
+Funciona offline depois da primeira visita.
 
 ## Desenvolver
 
@@ -18,8 +24,12 @@ npm run dev      # servidor local
 npm test         # testes de unidade
 npm run e2e      # testes no navegador (antes: npx playwright install chromium)
 npm run lint
+npm run publicar # compila e envia para a branch gh-pages
 ```
 
 ## Licença
 
 [GPL-3.0-or-later](LICENSE).
+
+Puzzles e nomes de abertura: [banco aberto do Lichess](https://database.lichess.org/) (CC0).
+Motor: [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0).

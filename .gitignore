@@ -1,5 +1,6 @@
 node_modules/
 dist/
+public/motor/
 test-results/
 playwright-report/
 *.local

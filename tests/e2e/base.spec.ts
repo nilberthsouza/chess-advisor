@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('mostra o tabuleiro, aceita um lance e não estoura a largura', async ({ page }) => {
   const erros: string[] = [];
   page.on('pageerror', (e) => erros.push(e.message));
-  await page.goto('./');
+  await page.goto('./#/tabuleiro');
   const caixa = (await page.getByTestId('tabuleiro').boundingBox())!;
   const casa = (coluna: number, fileira: number) => ({
     x: caixa.x + ((coluna + 0.5) * caixa.width) / 8,
@@ -18,6 +18,6 @@ test('mostra o tabuleiro, aceita um lance e não estoura a largura', async ({ pa
 
 test('navega entre os módulos', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'Xadrez cego' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Xadrez cego' }).click();
   await expect(page.getByRole('heading', { name: 'Xadrez cego' })).toBeVisible();
 });
